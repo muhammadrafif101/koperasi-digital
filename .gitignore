@@ -1,0 +1,13 @@
+# .NET / C#
+bin/
+obj/
+.vs/
+*.user
+*.suo
+backend/appsettings.Development.json
+
+# React / Node.js (untuk nanti)
+node_modules/
+dist/
+.env
+.env.local
