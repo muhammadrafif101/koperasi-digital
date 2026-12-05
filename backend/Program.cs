@@ -5,8 +5,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using KoperasiAPI.Services;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+// Aktivasi lisensi gratis Community untuk QuestPDF & daftarkan service laporan
+QuestPDF.Settings.License = LicenseType.Community;
+builder.Services.AddScoped<LaporanExportService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
