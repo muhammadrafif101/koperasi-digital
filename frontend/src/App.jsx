@@ -1,8 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useOutletContext } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import PublikPage from './pages/PublikPage';
 import AuthPage from './pages/AuthPage';
 import PortalAnggotaPage from './pages/PortalAnggotaPage';
+import AdminLayout from './layouts/AdminLayout';
+import { DashboardPage, AnggotaPage, SimpananPage } from './pages/admin/AdminCorePages';
+import { TabPinjaman, TabShu, TabLaporan, TabProfil } from './pages/admin/AdminPinjamanShuLaporan';
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user } = useAuth();
@@ -11,19 +14,10 @@ function ProtectedRoute({ allowedRoles, children }) {
   return children;
 }
 
-function PlaceholderPage({ judul }) {
-  const { user, logout } = useAuth();
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4 p-6">
-      <h1 className="text-2xl font-bold text-emerald-800">{judul}</h1>
-      <p className="text-slate-600 text-sm">
-        Login berhasil sebagai <strong>{user?.namaLengkap}</strong> ({user?.email} — Role: <strong>{user?.peran}</strong>)
-      </p>
-      <button onClick={logout} className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm cursor-pointer">
-        Keluar (Logout)
-      </button>
-    </div>
-  );
+// Penghubung otomatis antara AdminLayout (<Outlet />) dan komponen tab yang sudah dibuat
+function AdminOutletBridge({ Component }) {
+  const { showNotif, refreshBadges } = useOutletContext();
+  return <Component showNotif={showNotif} onDataChanged={refreshBadges} />;
 }
 
 export default function App() {
@@ -33,6 +27,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PublikPage />} />
           <Route path="/auth" element={<AuthPage />} />
+
           <Route
             path="/portal"
             element={
@@ -41,14 +36,24 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* Nested Routes Admin: Semua halaman di bawah ini otomatis memakai AdminLayout */}
           <Route
             path="/admin"
             element={
               <ProtectedRoute allowedRoles={['Admin', 'Staf']}>
-                <PlaceholderPage judul="Admin Dashboard (Siap Dibangun di Tahap 6C!)" />
+                <AdminLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<DashboardPage />} />
+            <Route path="anggota" element={<AnggotaPage />} />
+            <Route path="simpanan" element={<SimpananPage />} />
+            <Route path="pinjaman" element={<AdminOutletBridge Component={TabPinjaman} />} />
+            <Route path="shu" element={<AdminOutletBridge Component={TabShu} />} />
+            <Route path="laporan" element={<AdminOutletBridge Component={TabLaporan} />} />
+            <Route path="profil" element={<AdminOutletBridge Component={TabProfil} />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>
